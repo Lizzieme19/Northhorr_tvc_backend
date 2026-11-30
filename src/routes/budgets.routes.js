@@ -111,7 +111,7 @@ router.post('/', authenticate, requireRoles('ADMIN', 'FINANCE'), createBudget);
  *       200:
  *         description: Budget details
  */
-router.get('/:id', authenticate, getBudgetById);
+router.get('/:id', authenticate, requireRoles('ADMIN', 'FINANCE'), getBudgetById);
 
 /**
  * @swagger

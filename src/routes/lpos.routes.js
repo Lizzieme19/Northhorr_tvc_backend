@@ -85,7 +85,7 @@ router.post('/', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), createLPO);
  *       200:
  *         description: LPO details
  */
-router.get('/:id', authenticate, getLPOById);
+router.get('/:id', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), getLPOById);
 
 /**
  * @swagger
@@ -107,7 +107,7 @@ router.get('/:id', authenticate, getLPOById);
  *       404:
  *         description: LPO not found
  */
-router.get('/:id/pdf', authenticate, generateLPOPDF);
+router.get('/:id/pdf', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), generateLPOPDF);
 
 /**
  * @swagger

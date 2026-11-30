@@ -22,7 +22,7 @@ const {
   reconcile,
 } = require('../controllers/feeCorrections.controller');
 const { authenticate } = require('../middleware/auth');
-const { requireRoles, denyRoles } = require('../middleware/roles');
+const { requireRoles } = require('../middleware/roles');
 
 /**
  * @swagger
@@ -156,7 +156,7 @@ router.post('/bulk-record-payment', authenticate, requireRoles('ADMIN', 'FINANCE
  *       200:
  *         description: Fee summary retrieved
  */
-router.get('/students/:studentId/summary', authenticate, denyRoles('REGISTRAR'), getStudentFeeSummary);
+router.get('/students/:studentId/summary', authenticate, requireRoles('ADMIN', 'FINANCE', 'STUDENT'), getStudentFeeSummary);
 
 /**
  * @swagger
@@ -211,7 +211,7 @@ router.post('/students/:studentId/promote', authenticate, requireRoles('ADMIN', 
  *       200:
  *         description: Progression history retrieved
  */
-router.get('/students/:studentId/progression', authenticate, getStudentProgression);
+router.get('/students/:studentId/progression', authenticate, requireRoles('ADMIN', 'REGISTRAR', 'FINANCE', 'DEPT_HEAD', 'STUDENT'), getStudentProgression);
 
 /**
  * @swagger

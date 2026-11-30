@@ -57,7 +57,7 @@ router.get('/', authenticate, requireRoles('ADMIN', 'FINANCE', 'STUDENT', 'REGIS
  *       200:
  *         description: Term details
  */
-router.get('/:id', authenticate, requireRoles('ADMIN', 'FINANCE', 'DEPT_HEAD', 'REGISTRAR'), getTermById);
+router.get('/:id', authenticate, requireRoles('ADMIN', 'FINANCE', 'REGISTRAR'), getTermById);
 
 /**
  * @swagger

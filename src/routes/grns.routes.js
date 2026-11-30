@@ -86,7 +86,7 @@ router.post('/', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), createGRN);
  *       200:
  *         description: GRN details
  */
-router.get('/:id', authenticate, getGRNById);
+router.get('/:id', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), getGRNById);
 
 /**
  * @swagger

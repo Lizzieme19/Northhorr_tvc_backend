@@ -218,7 +218,7 @@ router.patch('/me/documents', authenticate, requireRoles('STUDENT'), requirePass
  *       200:
  *         description: Student details
  */
-router.get('/:id', authenticate, getStudentById);
+router.get('/:id', authenticate, requireRoles('ADMIN', 'REGISTRAR', 'FINANCE', 'DEPT_HEAD', 'STUDENT'), getStudentById);
 
 /**
  * @swagger
@@ -354,7 +354,7 @@ router.post('/:id/documents', authenticate, requireRoles('ADMIN', 'REGISTRAR'), 
  *       200:
  *         description: Photo uploaded
  */
-router.post('/:id/photo', authenticate, upload.single('photo'), uploadPhoto);
+router.post('/:id/photo', authenticate, requireRoles('ADMIN', 'REGISTRAR', 'DEPT_HEAD', 'STUDENT'), upload.single('photo'), uploadPhoto);
 
 /**
  * @swagger
@@ -444,7 +444,7 @@ router.post('/:id/term/:termId', authenticate, requireRoles('ADMIN', 'REGISTRAR'
  * @swagger
  * /api/students/bulk-assign-term:
  *   post:
- *     summary: Bulk assign students to a term (Admin/Finance/Dept Head only)
+ *     summary: Bulk assign students to a term (Admin/Finance/Registrar)
  *     tags: [Students]
  *     security:
  *       - bearerAuth: []
@@ -470,7 +470,7 @@ router.post('/:id/term/:termId', authenticate, requireRoles('ADMIN', 'REGISTRAR'
  *       200:
  *         description: Bulk term assignment completed
  */
-router.post('/bulk-assign-term', authenticate, requireRoles('ADMIN', 'FINANCE', 'DEPT_HEAD', 'REGISTRAR'), bulkAssignTerm);
+router.post('/bulk-assign-term', authenticate, requireRoles('ADMIN', 'FINANCE', 'REGISTRAR'), bulkAssignTerm);
 
 /**
  * @swagger

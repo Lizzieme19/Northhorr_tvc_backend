@@ -1,6 +1,7 @@
 const prisma = require('../config/db');
 const { progressStudent, buildTimeline } = require('../services/studentProgressionService');
 const { inOwnGroup, combinedHistory } = require('../services/admissionLinkService');
+const { headMaySeeStudent } = require('../utils/departmentScope');
 
 // POST /api/term-progression/admit - Admit student to a new term (optionally a new level) with fee carry-over
 // body: { student_id, new_term_id, new_level?, new_intake?, new_year?, notes? }
@@ -44,8 +45,9 @@ const admitStudentToTerm = async (req, res) => {
   }
 };
 
-// Students may only read their own records; staff roles are already limited by the route
+// Students may only read their own records; department heads those of their department
 const canViewStudent = async (req, studentId) => {
+  if (req.user.role === 'DEPT_HEAD') return headMaySeeStudent(req.user, studentId);
   if (req.user.role !== 'STUDENT') return true;
   const own = await prisma.student.findUnique({ where: { user_id: req.user.id }, select: { id: true } });
   return Boolean(own && (await inOwnGroup(own.id, studentId)));

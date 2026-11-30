@@ -42,6 +42,8 @@ const studentMergesRoutes = require('./routes/studentMerges.routes');
 const reportCenterRoutes = require('./routes/reportCenter.routes');
 
 const app = express();
+// no response ever carries a password hash
+app.set('json replacer', require('./utils/safeJson'));
 
 // Middleware
 const allowedOrigins = [

@@ -31,7 +31,7 @@ const {
  *       200:
  *         description: List of designations
  */
-router.get('/', authenticate, getDesignations);
+router.get('/', authenticate, requireRoles('ADMIN', 'HR'), getDesignations);
 
 /**
  * @swagger
@@ -76,7 +76,7 @@ router.post('/', authenticate, requireRoles('ADMIN', 'HR'), createDesignation);
  *       200:
  *         description: Designation details
  */
-router.get('/:id', getDesignationById);
+router.get('/:id', authenticate, requireRoles('ADMIN', 'HR'), getDesignationById);
 
 /**
  * @swagger

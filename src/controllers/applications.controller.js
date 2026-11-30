@@ -1,3 +1,4 @@
+const { departmentLimit } = require('../utils/departmentScope');
 const prisma = require('../config/db');
 const { uploadDocuments } = require('../middleware/upload');
 const csv = require('csv-parser');
@@ -242,13 +243,10 @@ const getApplications = async (req, res) => {
       where.created_at = { ...(from && !isNaN(from) && { gte: from }), ...(to && !isNaN(to) && { lte: to }) };
     }
 
-    // Dept head can only see their department
-    if (req.user.role === 'DEPT_HEAD') {
-      const dept = await prisma.department.findFirst({ where: { head_user_id: req.user.id } });
-      if (dept) where.department_id = dept.id;
-    } else if (department_id) {
-      where.department_id = department_id;
-    }
+    // Dept head can only see their department (and nothing if they head none)
+    const onlyDept = await departmentLimit(req.user);
+    if (onlyDept) where.department_id = onlyDept;
+    else if (department_id) where.department_id = department_id;
 
     if (search) {
       where.OR = [
@@ -302,6 +300,8 @@ const getApplicationById = async (req, res) => {
       },
     });
     if (!app) return res.status(404).json({ error: 'Application not found' });
+    const limit = await departmentLimit(req.user);
+    if (limit && app.department_id !== limit) return res.status(403).json({ error: 'Access denied. That application is for another department.' });
     res.json(app);
   } catch (err) {
     res.status(500).json({ error: 'Server error' });

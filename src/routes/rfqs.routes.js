@@ -105,7 +105,7 @@ router.post('/batch', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), create
  *       200:
  *         description: RFQ details
  */
-router.get('/:id', authenticate, getRFQById);
+router.get('/:id', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), getRFQById);
 
 /**
  * @swagger
@@ -189,7 +189,7 @@ router.patch('/:id', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), updateR
  *       201:
  *         description: Quotation submitted
  */
-router.post('/:id/quotations', authenticate, submitQuotation);
+router.post('/:id/quotations', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), submitQuotation);
 
 /**
  * @swagger

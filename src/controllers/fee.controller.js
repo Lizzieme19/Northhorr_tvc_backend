@@ -5,6 +5,7 @@ const { parsePaging, buildStudentWhere } = require('../utils/studentFilters');
 const { parsePaidAt, daysAgo, dayOf } = require('../utils/paymentDate');
 const { allocationView, checkAllocations } = require('../services/voteheadService');
 const { moveToVoteheads } = require('../services/allocationService');
+const { headMaySeeStudent } = require('../utils/departmentScope');
 
 // Fees for a term come from the billing engine (services/billingService.js), shared by every enrol path
 const calculateTermFees = chargeForStudentTerm;
@@ -365,7 +366,7 @@ const getStudentFeeSummary = async (req, res) => {
           orderBy: { created_at: 'desc' },
         },
         fee_records: {
-          include: { feeType: true, term: true, receiver: true },
+          include: { feeType: true, term: true, receiver: { select: { id: true, email: true } } },
           orderBy: { paid_at: 'desc' },
         },
       },
@@ -536,6 +537,7 @@ const getStudentProgression = async (req, res) => {
         return res.status(403).json({ error: 'Access denied' });
       }
     }
+    if (!(await headMaySeeStudent(req.user, studentId))) return res.status(403).json({ error: 'Access denied. That student is not in your department.' });
 
     const progressions = await prisma.studentProgression.findMany({
       where: { student_id: studentId },

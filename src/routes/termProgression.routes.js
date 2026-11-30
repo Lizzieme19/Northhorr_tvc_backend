@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { authenticate } = require('../middleware/auth');
-const { requireRoles, denyRoles } = require('../middleware/roles');
+const { requireRoles } = require('../middleware/roles');
 const {
   admitStudentToTerm,
   getStudentHistory,
@@ -66,7 +66,7 @@ router.post('/admit', authenticate, requireRoles('ADMIN', 'REGISTRAR'), admitStu
 // IMPORTANT: /admin/all must be defined BEFORE /:student_id to avoid routing conflict
 router.get('/admin/all', authenticate, requireRoles('ADMIN', 'REGISTRAR'), getAllProgressions);
 
-router.get('/:student_id', authenticate, getStudentProgression);
+router.get('/:student_id', authenticate, requireRoles('ADMIN', 'REGISTRAR', 'FINANCE', 'DEPT_HEAD', 'STUDENT'), getStudentProgression);
 
 /**
  * @swagger
@@ -86,7 +86,7 @@ router.get('/:student_id', authenticate, getStudentProgression);
  *       200:
  *         description: Term balances
  */
-router.get('/:student_id/balances', authenticate, denyRoles('REGISTRAR'), getStudentBalances);
+router.get('/:student_id/balances', authenticate, requireRoles('ADMIN', 'FINANCE', 'STUDENT'), getStudentBalances);
 
 /**
  * @swagger

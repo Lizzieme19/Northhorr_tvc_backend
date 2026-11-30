@@ -123,7 +123,7 @@ router.post('/', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), createInven
  *       200:
  *         description: Inventory item details
  */
-router.get('/:id', authenticate, getInventoryItemById);
+router.get('/:id', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), getInventoryItemById);
 
 /**
  * @swagger

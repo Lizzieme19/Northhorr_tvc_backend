@@ -103,7 +103,7 @@ router.post('/', authenticate, requireRoles('ADMIN', 'PROCUREMENT'), createInvoi
  *       200:
  *         description: Invoice details
  */
-router.get('/:id', authenticate, getInvoiceById);
+router.get('/:id', authenticate, requireRoles('ADMIN', 'PROCUREMENT', 'FINANCE'), getInvoiceById);
 
 /**
  * @swagger

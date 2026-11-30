@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { createStudentBalance, canEnrollInTerm } = require('../utils/termHelper');
 const { readAssignment } = require('../utils/assignment');
+const { departmentLimit, headMaySeeStudent } = require('../utils/departmentScope');
 const { planEmailChange, applyEmailChange } = require('../services/studentEmailService');
 const bcrypt = require('bcryptjs');
 const { parsePaging, buildStudentWhere, resolveFeeFilterIds } = require('../utils/studentFilters');
@@ -29,14 +30,16 @@ const studentIncludes = {
   fee_records: true,
 };
 
-// Registrars handle student affairs but not finance: strip payment data from what they receive
+// Registrars and department heads handle student affairs but not finance: strip payment data from what they receive
 const { normalizeKenyaPhone, PHONE_HELP } = require('../utils/kenyaPhone');
 const { checkChoices } = require('./profileOptions.controller');
 
 const forRole = (student, role) => {
-  if (role !== 'REGISTRAR' || !student) return student;
+  if (!['REGISTRAR', 'DEPT_HEAD'].includes(role) || !student) return student;
   const { fee_records, fee_adjustment, ...rest } = student;
-  return rest;
+  if (role !== 'DEPT_HEAD') return rest;
+  const { admission_fee_paid, kuccps_fee_paid, student_id_fee_paid, tuition_fee_paid, full_year_paid, ...plain } = rest;
+  return plain;
 };
 
 // GET /api/students
@@ -47,14 +50,12 @@ const getStudents = async (req, res) => {
     const { page, limit, skip } = parsePaging(req.query, { defaultLimit: 20 });
     const where = buildStudentWhere(req.query);
 
-    // Dept head sees only their dept
-    if (req.user.role === 'DEPT_HEAD') {
-      const dept = await prisma.department.findFirst({ where: { head_user_id: req.user.id } });
-      if (dept) where.department_id = dept.id;
-    }
+    // Dept head sees only their dept (and nothing if they head none)
+    const onlyDept = await departmentLimit(req.user);
+    if (onlyDept) where.department_id = onlyDept;
 
     // Fee-based filters are finance information
-    if (req.user.role !== 'REGISTRAR') {
+    if (!['REGISTRAR', 'DEPT_HEAD'].includes(req.user.role)) {
       const feeIds = await resolveFeeFilterIds(req.query);
       if (feeIds) where.id = { in: feeIds };
     }
@@ -131,10 +132,11 @@ const getStudentById = async (req, res) => {
     });
     if (!student) return res.status(404).json({ error: 'Student not found' });
 
-    // Students can only view their own profile
+    // Students can only view their own profile; department heads only students of their department
     if (req.user.role === 'STUDENT' && student.user_id !== req.user.id) {
       return res.status(403).json({ error: 'Access denied' });
     }
+    if (!(await headMaySeeStudent(req.user, student.id))) return res.status(403).json({ error: 'Access denied. That student is not in your department.' });
 
     res.json(forRole(student, req.user.role));
   } catch (err) {
@@ -191,6 +193,10 @@ const updateStudent = async (req, res) => {
       if (!dept || dept.id !== student.department_id) {
         return res.status(403).json({ error: 'Access denied. You can only update students in your department.' });
       }
+      // who a student is on the register, and where they belong, is not a department head's to change
+      const guarded = [['admission number', admission_no, student.admission_no], ['course', course_id, student.course_id], ['department', department_id, student.department_id]]
+        .filter(([, sent, now]) => sent && sent !== now).map(([what]) => what);
+      if (guarded.length) return res.status(403).json({ error: `Only an Admin or Registrar can change a student's ${guarded.join(' and ')}` });
     }
 
     // The sign-in email: Admin and Registrar only. Checked before anything is saved, so a refused email saves nothing.
@@ -370,6 +376,7 @@ const uploadPhoto = async (req, res) => {
     if (req.user.role === 'STUDENT' && student.user_id !== req.user.id) {
       return res.status(403).json({ error: 'Access denied' });
     }
+    if (!(await headMaySeeStudent(req.user, student.id))) return res.status(403).json({ error: 'Access denied. That student is not in your department.' });
 
     // Validate image format and dimensions
     const imageValidation = await validateImage(req.file.buffer, {
