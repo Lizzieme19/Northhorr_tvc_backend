@@ -666,7 +666,7 @@ const deleteLocation = async (req, res) => {
 };
 
 module.exports = {
-  getAssetTypes, createAssetType, updateAssetType, deleteAssetType, getToTag, registerReceived, getAssets, getAssetSummary, getAssetOptions, getTagOptions, getAssetById, createAsset, updateAsset,
+  assetTypeRows, getAssetTypes, createAssetType, updateAssetType, deleteAssetType, getToTag, registerReceived, getAssets, getAssetSummary, getAssetOptions, getTagOptions, getAssetById, createAsset, updateAsset,
   calculateDepreciation, recordMaintenance, disposeAsset, deleteAsset,
   getLocations, createLocation, renameLocation, mergeLocation, deleteLocation,
 };

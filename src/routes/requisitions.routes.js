@@ -5,6 +5,7 @@ const { requireRoles } = require('../middleware/roles');
 const {
   getRequisitions,
   getRequestingUnits,
+  getRequisitionOptions,
   getRequisitionById,
   createRequisition,
   updateRequisition,
@@ -100,7 +101,21 @@ router.post('/', authenticate, requireRoles('DEPT_HEAD', 'ADMIN', 'PROCUREMENT')
  */
 router.get('/units', authenticate, requireRoles('ADMIN', 'PROCUREMENT', 'DEPT_HEAD'), getRequestingUnits);
 
-router.get('/:id', authenticate, getRequisitionById);
+/**
+ * @swagger
+ * /api/requisitions/options:
+ *   get:
+ *     summary: Stock items, units, kinds of asset and (for a department head) their department, for the requisition form
+ *     tags: [Requisitions]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: The choices
+ */
+router.get('/options', authenticate, requireRoles('ADMIN', 'PROCUREMENT', 'DEPT_HEAD'), getRequisitionOptions);
+
+router.get('/:id', authenticate, requireRoles('ADMIN', 'PROCUREMENT', 'DEPT_HEAD'), getRequisitionById);
 
 /**
  * @swagger
@@ -126,7 +141,7 @@ router.get('/:id', authenticate, getRequisitionById);
  *       200:
  *         description: Requisition updated
  */
-router.patch('/:id', authenticate, updateRequisition);
+router.patch('/:id', authenticate, requireRoles('ADMIN', 'PROCUREMENT', 'DEPT_HEAD'), updateRequisition);
 
 /**
  * @swagger
@@ -146,7 +161,7 @@ router.patch('/:id', authenticate, updateRequisition);
  *       200:
  *         description: Requisition submitted
  */
-router.patch('/:id/submit', authenticate, submitRequisition);
+router.patch('/:id/submit', authenticate, requireRoles('ADMIN', 'PROCUREMENT', 'DEPT_HEAD'), submitRequisition);
 
 /**
  * @swagger
@@ -186,6 +201,6 @@ router.patch('/:id/approve', authenticate, requireRoles('ADMIN', 'PROCUREMENT'),
  *       200:
  *         description: Requisition deleted
  */
-router.delete('/:id', authenticate, deleteRequisition);
+router.delete('/:id', authenticate, requireRoles('ADMIN', 'PROCUREMENT', 'DEPT_HEAD'), deleteRequisition);
 
 module.exports = router;
